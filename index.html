@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Floating hearts background -->
+  <div id="floatingHearts"></div>
+
+  <!-- Page 1 -->
+  <div id="page1" class="page active">
+    <h1>You are probably wondering what this is.</h1>
+    <button class="arrowBtn" onclick="nextPage(2)">→</button>
+  </div>
+
+  <!-- Page 2 -->
+  <div id="page2" class="page">
+    <h1>I think you'll be happy when you find out.</h1>
+    <button class="arrowBtn" onclick="nextPage(3)">→</button>
+  </div>
+
+  <!-- Page 3 -->
+  <div id="page3" class="page">
+    <h1>But first, let's play a game.</h1>
+    <button class="arrowBtn" onclick="nextPage(4)">→</button>
+  </div>
+
+  <!-- Page 4: Mini-game -->
+  <div id="page4" class="page">
+    <h1>Catch 5 hearts to continue!</h1>
+    <div id="gameArea"></div>
+    <p id="gameMessage">Hearts caught: 0/5</p>
+  </div>
+
+  <!-- Page 5: Good Job page -->
+  <div id="page5" class="page">
+    <div class="goodJobContainer">
+      <!-- GIF above the text -->
+      <img id="goodJobGif" src="https://media.tenor.com/5x7yNPBj5HcAAAAi/happy.gif" class="goodJobGif" />
+      <h1>GOOD JOB BABYYYYYY!!!</h1>
+    </div>
+    <p id="arrowText">Now click on the arrow to see what this is for.</p>
+    <button id="goodJobArrow" class="arrowBtn">→</button>
+  </div>
+
+  <!-- Page 6: Valentine page -->
+  <div id="page6" class="page">
+    <div class="container">
+      <h1>Will you be my Valentine?</h1>
+      <p>If u say no im taking Tino to dinner with me on the 13th (click NO)</p>
+      <div class="buttons">
+        <button id="yesBtn">YES</button>
+        <button id="noBtn">NO</button>
+      </div>
+      <div id="message" class="hidden">
+        <h2>I LOVE YOU I CAN'T WAIT.</h2>
+      </div>
+      <!-- Skeleton GIF hidden by default -->
+      <img id="noGif" src="https://media1.tenor.com/m/HNObdUglgfgAAAAd/skeleton-banging-shield.gif" class="hiddenGif" />
+    </div>
+  </div>
+
+<script>
+  // ================= Page navigation =================
+  let currentPage = 1;
+  function nextPage(pageNumber) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + pageNumber).classList.add('active');
+    currentPage = pageNumber;
+
+    if(pageNumber === 4) startGame();
+  }
+
+  // ================= Valentine page buttons =================
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const message = document.getElementById("message");
+  const noGif = document.getElementById("noGif");
+  let yesScale = 1;
+
+  yesBtn?.addEventListener("click", () => {
+    message.classList.remove("hidden");
+  });
+
+  noBtn?.addEventListener("click", () => {
+    yesScale += 0.25;
+    yesBtn.style.transform = `scale(${yesScale})`;
+
+    // Show skeleton GIF for 2 seconds
+    noGif.style.display = 'block';
+    setTimeout(() => {
+      noGif.style.display = 'none';
+    }, 2000);
+  });
+
+  // ================= Mini-game: Catch the Hearts =================
+  let heartsCaught = 0;
+  function startGame() {
+    heartsCaught = 0;
+    const gameArea = document.getElementById('gameArea');
+    gameArea.innerHTML = '';
+    document.getElementById('gameMessage').textContent = 'Hearts caught: 0/5';
+
+    for(let i=0; i<5; i++){
+      createFallingHeart(gameArea);
+    }
+  }
+
+  function createFallingHeart(gameArea){
+    const heart = document.createElement('div');
+    heart.classList.add('fallingHeart');
+    heart.style.left = Math.random()*80 + '%';
+    heart.style.top = '-' + (Math.random()*50 + 50) + 'px';
+    gameArea.appendChild(heart);
+
+    let speed = Math.random()*2 + 1;
+
+    const fallInterval = setInterval(() => {
+      let top = parseFloat(heart.style.top);
+      heart.style.top = top + speed + 'px';
+      if(top > gameArea.offsetHeight){
+        heart.style.top = '-50px';
+        heart.style.left = Math.random()*80 + '%';
+      }
+    }, 20);
+
+    heart.addEventListener('click', () => {
+      heartsCaught++;
+      heart.remove();
+      document.getElementById('gameMessage').textContent = `Hearts caught: ${heartsCaught}/5`;
+      clearInterval(fallInterval);
+      if(heartsCaught >= 5) nextPage(5);
+    });
+  }
+
+  // ================= Good Job Page =================
+  const arrow = document.getElementById('goodJobArrow');
+  const arrowText = document.getElementById('arrowText');
+  let arrowClicks = 0;
+
+  arrow.addEventListener('click', () => {
+    arrowClicks++;
+    if(arrowClicks === 1){
+      arrowText.textContent = "You'll get it eventually!";
+    } else if(arrowClicks === 2){
+      arrowText.textContent = "CMON YOU'RE ALMOST THERE!";
+    } else if(arrowClicks === 3){
+      arrowText.textContent = "I THINK YOU GOT IT!";
+      setTimeout(() => nextPage(6), 500);
+    }
+    arrow.style.transform = `translateX(${arrowClicks*30}px)`;
+  });
+
+  // ================= Floating Hearts Background =================
+  const heartContainer = document.getElementById('floatingHearts');
+  const totalHearts = 30;
+
+  for(let i=0;i<totalHearts;i++){
+    const h = document.createElement('div');
+    h.classList.add('backgroundHeart');
+    h.style.left = Math.random()*100 + 'vw';
+    h.style.top = Math.random()*100 + 'vh';
+    h.style.animationDuration = (5 + Math.random()*5) + 's';
+    h.style.opacity = Math.random()*0.7 + 0.3;
+    heartContainer.appendChild(h);
+  }
+
+</script>
+</body>
+</html>
